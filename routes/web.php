@@ -21,6 +21,3 @@ Route::get('/vip/{servername}/{username}', [SubscriptionController::class, 'fetc
 
 
 
-Route::get('/suprise', function () {
-    return view('suprise');
-});

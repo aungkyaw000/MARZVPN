@@ -59,9 +59,29 @@ class MarzbanService
         $proxies  = [];
         $inbounds = [];
 
+        // if (! empty($selectedProtocols['vless'])) {
+        //     $proxies['vless']  = ['flow' => 'xtls-rprx-vision'];
+        //     $inbounds['vless'] = ['VLESS_REALITY'];
+        // }
+
+        // VLESS အတွက် Array တွေကို အရင်ကြိုဆောက်ထားပါမယ် (Reality ရော WS ရော ရွေးခဲ့ရင် Error မတက်အောင်လို့ပါ)
+        if (empty($proxies['vless'])) {
+            $proxies['vless'] = (object) [];
+        }
+        if (empty($inbounds['vless'])) {
+            $inbounds['vless'] = [];
+        }
+
+// ၁။ မူလ VLESS Reality ကို ရွေးခဲ့ရင်
         if (! empty($selectedProtocols['vless'])) {
-            $proxies['vless']  = ['flow' => 'xtls-rprx-vision'];
-            $inbounds['vless'] = ['VLESS_REALITY'];
+            $proxies['vless']    = ['flow' => 'xtls-rprx-vision'];
+            $inbounds['vless'][] = 'VLESS_REALITY';
+        }
+
+// ၂။ အခုအသစ်ထပ်တိုးမယ့် VLESS_WS_TLS ကို ရွေးခဲ့ရင်
+        if (! empty($selectedProtocols['vless_ws'])) {
+                                                   // 💡 မှတ်ချက်: VLESS WS အတွက် Flow မလိုပါဘူး။
+            $inbounds['vless'][] = 'VLESS_WS_TLS'; // 👈 သင်ပြထားတဲ့ Xray tag အတိုင်း အတိအကျဖြစ်ရပါမယ်
         }
 
         if (! empty($selectedProtocols['vmess'])) {
@@ -102,7 +122,6 @@ class MarzbanService
                 $marzbanRawUrl = $baseUrl . '/' . ltrim($marzbanRawUrl, '/');
             }
 
-// http:// နဲ့ လာခဲ့ရင် https:// သို့ ပြောင်းပေးရန်
             if (str_starts_with($marzbanRawUrl, 'http://')) {
                 $marzbanRawUrl = str_replace('http://', 'https://', $marzbanRawUrl);
             }
@@ -116,17 +135,6 @@ class MarzbanService
 
         return ['status' => false, 'message' => $response->body()];
     }
-
-    // 2. Delete User
-    // public function deleteUser(Server $server, $username)
-    // {
-    //     $baseUrl = $this->getBaseUrl($server);
-    //     $token   = $this->getToken($server);
-
-    //     if ($token) {
-    //         Http::withoutVerifying()->withToken($token)->delete("{$baseUrl}/api/user/{$username}");
-    //     }
-    // }
 
     public function deleteUser(Server $server, $username)
     {
@@ -179,9 +187,28 @@ class MarzbanService
         $proxies  = [];
         $inbounds = [];
 
+        // if (! empty($selectedProtocols['vless'])) {
+        //     $proxies['vless']  = ['flow' => 'xtls-rprx-vision'];
+        //     $inbounds['vless'] = ['VLESS_REALITY'];
+        // }
+        // VLESS အတွက် Array တွေကို အရင်ကြိုဆောက်ထားပါမယ် (Reality ရော WS ရော ရွေးခဲ့ရင် Error မတက်အောင်လို့ပါ)
+        if (empty($proxies['vless'])) {
+            $proxies['vless'] = (object) [];
+        }
+        if (empty($inbounds['vless'])) {
+            $inbounds['vless'] = [];
+        }
+
+// ၁။ မူလ VLESS Reality ကို ရွေးခဲ့ရင်
         if (! empty($selectedProtocols['vless'])) {
-            $proxies['vless']  = ['flow' => 'xtls-rprx-vision'];
-            $inbounds['vless'] = ['VLESS_REALITY'];
+            $proxies['vless']    = ['flow' => 'xtls-rprx-vision'];
+            $inbounds['vless'][] = 'VLESS_REALITY';
+        }
+
+// ၂။ အခုအသစ်ထပ်တိုးမယ့် VLESS_WS_TLS ကို ရွေးခဲ့ရင်
+        if (! empty($selectedProtocols['vless_ws'])) {
+                                                   // 💡 မှတ်ချက်: VLESS WS အတွက် Flow မလိုပါဘူး။
+            $inbounds['vless'][] = 'VLESS_WS_TLS'; // 👈 သင်ပြထားတဲ့ Xray tag အတိုင်း အတိအကျဖြစ်ရပါမယ်
         }
         if (! empty($selectedProtocols['vmess'])) {
             $proxies['vmess']  = (object) [];
@@ -239,17 +266,6 @@ class MarzbanService
     }
 
     // 6. Update Core Config
-    // public function updateCoreConfig(Server $server, $newConfig)
-    // {
-    //     $baseUrl = $this->getBaseUrl($server);
-    //     $token = $this->getToken($server);
-    //     if (! $token) return false;
-
-    //     $response = Http::withoutVerifying()->withToken($token)->put("{$baseUrl}/api/core/config", $newConfig);
-    //     return $response->successful();
-    // }
-
-    // 6. Update Core Config
     public function updateCoreConfig(Server $server, $newConfig)
     {
         $protocol   = $server->port == 443 ? 'https' : 'http';
@@ -275,41 +291,6 @@ class MarzbanService
         return $response->successful();
     }
 
-    // 5. Get Core Config
-    // public function getCoreConfig(Server $server)
-    // {
-    //     // 🌟 Domain အစား IP နဲ့ Port ကို တိုက်ရိုက်သုံးမှ Error မတက်မှာပါ
-    //     $protocol = $server->port == 443 ? 'https' : 'http';
-    //     $apiBaseUrl = "{$protocol}://{$server->ip_address}:{$server->port}";
-
-    //     $token = $this->getToken($server);
-    //     if (! $token) return null;
-
-    //     try {
-    //         $response = Http::timeout(10)->withoutVerifying()->withToken($token)->get("{$apiBaseUrl}/api/core/config");
-    //         return $response->successful() ? $response->json() : null;
-    //     } catch (\Exception $e) {
-    //         Log::error("Get Core Config Error: " . $e->getMessage());
-    //         return null;
-    //     }
-    // }
-
-    // // 6. Update Core Config
-    // public function updateCoreConfig(Server $server, $newConfig)
-    // {
-    //     // 🌟 Save တဲ့အချိန်မှာလည်း IP နဲ့ Port ကိုပဲ တိုက်ရိုက်သုံးပါမယ်
-    //     $protocol = $server->port == 443 ? 'https' : 'http';
-    //     $apiBaseUrl = "{$protocol}://{$server->ip_address}:{$server->port}";
-
-    //     $token = $this->getToken($server);
-    //     if (! $token) return false;
-
-    //     $response = Http::withoutVerifying()->withToken($token)->put("{$apiBaseUrl}/api/core/config", $newConfig);
-    //     return $response->successful();
-    // }
-
-    // 🌟 7. Add/Update Host (Domain Masking) - Error တက်နေသောအပိုင်း ပြင်ဆင်ချက်
-    // 🌟 7. Update Host (Domain Masking) - Error Fixed
     public function addHost($server, $data)
     {
         $protocol   = $server->port == 443 ? 'https' : 'http';
@@ -451,41 +432,6 @@ class MarzbanService
         }
     }
 
-    // public function getHost($id)
-    // {
-    //     $server = \App\Models\Server::findOrFail($id);
-    //     $marzban = new \App\Services\MarzbanService();
-
-    //     // ၁။ Marzban ဆီကနေ လက်ရှိ Host Data ကို လှမ်းယူမယ်
-    //     $host = $marzban->getHost($server);
-
-    //     if ($host) {
-    //         // 🌟 🌟 🌟 အဓိက ပြင်ဆင်ချက် 🌟 🌟 🌟
-    //         // တကယ်လို့ Marzban ထဲက Address ဟာ Server IP အစစ် (103.x.x.x) ဖြစ်နေရင်၊
-    //         // Flutter App ပေါ်မှာ {SERVER_IP} လို့ မှန်မှန်ကန်ကန် ပြန်ပေါ်အောင် စာသား ပြောင်းပေးလိုက်မယ်။
-
-    //         if ($host['address'] === $server->ip_address) {
-    //             $host['address'] = '{SERVER_IP}';
-    //         }
-    //         if (isset($host['sni']) && $host['sni'] === $server->ip_address) {
-    //             $host['sni'] = '{SERVER_IP}';
-    //         }
-    //         if (isset($host['host']) && $host['host'] === $server->ip_address) {
-    //             $host['host'] = '{SERVER_IP}';
-    //         }
-
-    //         return response()->json($host);
-    //     }
-
-    //     // Marzban မှာ ဘာ Host မှ မရှိသေးရင် Default အနေနဲ့ အလွတ် ပြန်ပို့ပေးမယ်
-    //     return response()->json([
-    //         'remark'  => 'Auto Host',
-    //         'address' => '{SERVER_IP}',
-    //         'sni'     => '{SERVER_IP}',
-    //         'host'    => '{SERVER_IP}',
-    //     ]);
-    // }
-
     // 9. Fetch Users From Panel
     public function fetchUsersFromPanel($server)
     {
@@ -546,337 +492,3 @@ class MarzbanService
         }
     }
 }
-// namespace App\Services;
-
-// use App\Models\Server;
-// use Illuminate\Support\Facades\Http;
-// use Illuminate\Support\Facades\Log;
-
-// class MarzbanService
-// {
-//     // --- Helper Function: Base URL တည်ဆောက်ရန် ---
-//     private function getBaseUrl(Server $server)
-//     {
-//         $protocol = $server->port == 443 ? 'https' : 'http';
-//         return "{$protocol}://{$server->ip_address}:{$server->port}";
-//     }
-
-//     // --- Helper Function: Token ယူရန် ---
-//     private function getToken(Server $server)
-//     {
-//         $baseUrl = $this->getBaseUrl($server);
-
-//         try {
-//             $response = Http::timeout(10)->withoutVerifying()->asForm()->post("{$baseUrl}/api/admin/token", [
-//                 'username' => $server->username,
-//                 'password' => $server->password,
-//             ]);
-
-//             if ($response->successful()) {
-//                 return $response->json()['access_token'];
-//             }
-
-//             Log::error("Marzban Login Failed for {$server->name}: " . $response->body());
-//             return null;
-//         } catch (\Exception $e) {
-//             Log::error("Marzban Connection Error for {$server->name}: " . $e->getMessage());
-//             return null;
-//         }
-//     }
-
-//     // 1. Create User
-//     public function createUser(Server $server, $username, $expireDate, $dataLimitGB, $selectedProtocols, $note = null, $onHold = false)
-//     {
-//         $baseUrl = $this->getBaseUrl($server);
-
-//         // ၂။ Token ယူခြင်း
-//         $token = $this->getToken($server);
-//         if (! $token) {
-//             return ['status' => false, 'message' => "Login Failed on {$server->name}"];
-//         }
-
-//         // ၃။ Protocol & Inbound များ ရွေးချယ်ခြင်း
-//         $proxies  = [];
-//         $inbounds = [];
-
-//         // VLESS (Reality)
-//         if (! empty($selectedProtocols['vless'])) {
-//             $proxies['vless']  = ['flow' => 'xtls-rprx-vision'];
-//             $inbounds['vless'] = ['VLESS_REALITY']; // Config Tag နဲ့ တူရမည်
-//         }
-
-//         // VMESS (TCP)
-//         if (! empty($selectedProtocols['vmess'])) {
-//             $proxies['vmess']  = (object) []; // Empty Object ပို့ရမည်
-//             $inbounds['vmess'] = ['VMESS_TCP'];
-//         }
-
-//         // TROJAN (TCP)
-//         if (! empty($selectedProtocols['trojan'])) {
-//             $proxies['trojan']  = (object) []; // Empty Object ပို့ရမည်
-//             $inbounds['trojan'] = ['TROJAN_TCP'];
-//         }
-
-//         // ၄။ Data Limit & Date တွက်ချက်ခြင်း
-//         $limitBytes = $dataLimitGB ? ($dataLimitGB * 1024 * 1024 * 1024) : 0;
-//         $expireTimestamp = $expireDate ? strtotime($expireDate) : 0;
-
-//         // ၅။ Marzban သို့ Request ပို့ခြင်း
-//         $response = Http::withoutVerifying()->withToken($token)->post("{$baseUrl}/api/user", [
-//             'username'   => $username,
-//             'proxies'    => $proxies,
-//             'inbounds'   => $inbounds,
-//             'expire'     => $expireTimestamp,
-//             'data_limit' => $limitBytes,
-//             'status'     => $onHold ? 'disabled' : 'active',
-//             'note'       => $note,
-//             'sub_title'  => 'AK TECH VPN',
-//         ]);
-
-//         // ၆။ အဖြေပြန်စစ်ခြင်း
-//         if ($response->successful()) {
-//             $data = $response->json();
-
-//             $marzbanRawUrl = $data['subscription_url'] ?? "";
-
-//             if (! empty($marzbanRawUrl) && ! str_starts_with($marzbanRawUrl, 'http')) {
-//                 $host          = $server->domain ? $server->domain : $server->ip_address;
-//                 $protocol      = ($server->port == 443) ? 'https' : 'http';
-//                 $marzbanRawUrl = "{$protocol}://{$host}/" . ltrim($marzbanRawUrl, '/');
-//             }
-//             return [
-//                 'status'           => true,
-//                 'username'         => $username,
-//                 'subscription_url' => $marzbanRawUrl,
-//                 'data'             => $data,
-//             ];
-//         }
-
-//         return ['status' => false, 'message' => $response->body()];
-//     }
-
-//     // 2. Delete User
-//     public function deleteUser(Server $server, $username)
-//     {
-//         $baseUrl = $this->getBaseUrl($server);
-//         $token = $this->getToken($server);
-
-//         if ($token) {
-//             Http::withoutVerifying()->withToken($token)->delete("{$baseUrl}/api/user/{$username}");
-//         }
-//     }
-
-//     // 3. Update User (Renew / Edit Note)
-//     public function updateUser(Server $server, $username, $expireDate, $dataLimitGB, $selectedProtocols, $note, $status)
-//     {
-//         $baseUrl = $this->getBaseUrl($server);
-//         $token = $this->getToken($server);
-//         if (! $token) {
-//             return false;
-//         }
-
-//         $proxies  = [];
-//         $inbounds = [];
-
-//         if (! empty($selectedProtocols['vless'])) {
-//             $proxies['vless']  = ['flow' => 'xtls-rprx-vision'];
-//             $inbounds['vless'] = ['VLESS_REALITY'];
-//         }
-//         if (! empty($selectedProtocols['vmess'])) {
-//             $proxies['vmess']  = (object) [];
-//             $inbounds['vmess'] = ['VMESS_TCP'];
-//         }
-//         if (! empty($selectedProtocols['trojan'])) {
-//             $proxies['trojan']  = (object) [];
-//             $inbounds['trojan'] = ['TROJAN_TCP'];
-//         }
-
-//         $limitBytes = $dataLimitGB ? ($dataLimitGB * 1024 * 1024 * 1024) : 0;
-//         $expireTimestamp = $expireDate ? strtotime($expireDate) : 0;
-
-//         $response = Http::withoutVerifying()->withToken($token)->put("{$baseUrl}/api/user/{$username}", [
-//             'proxies'    => $proxies,
-//             'inbounds'   => $inbounds,
-//             'expire'     => $expireTimestamp,
-//             'data_limit' => $limitBytes,
-//             'note'       => $note,
-//             'status'     => $status,
-//             'sub_title'  => 'AK TECH VPN',
-//         ]);
-
-//         return $response->successful();
-//     }
-
-//     // 4. Get All Users
-//     public function getAllUsers(Server $server)
-//     {
-//         $baseUrl = $this->getBaseUrl($server);
-//         $token = $this->getToken($server);
-//         if (! $token) {
-//             return [];
-//         }
-
-//         try {
-//             $response = Http::timeout(5)->withoutVerifying()->withToken($token)->get("{$baseUrl}/api/users");
-
-//             if ($response->successful()) {
-//                 return $response->json()['users'];
-//             }
-//         } catch (\Exception $e) {
-//             return [];
-//         }
-
-//         return [];
-//     }
-
-//     // 5. Get Core Config
-//     public function getCoreConfig(Server $server)
-//     {
-//         $baseUrl = $this->getBaseUrl($server);
-//         $token = $this->getToken($server);
-//         if (! $token) {
-//             return null;
-//         }
-
-//         $response = Http::withoutVerifying()->withToken($token)->get("{$baseUrl}/api/core/config");
-//         return $response->json();
-//     }
-
-//     // 6. Update Core Config
-//     public function updateCoreConfig(Server $server, $newConfig)
-//     {
-//         $baseUrl = $this->getBaseUrl($server);
-//         $token = $this->getToken($server);
-//         if (! $token) {
-//             return false;
-//         }
-
-//         $response = Http::withoutVerifying()->withToken($token)->put("{$baseUrl}/api/core/config", $newConfig);
-//         return $response->successful();
-//     }
-
-//     // 7. Add Host (Domain Masking)
-//     public function addHost($server, $data)
-//     {
-//         $baseUrl = $this->getBaseUrl($server);
-//         $token = $this->getToken($server);
-//         if (! $token) {
-//             return ['status' => false, 'message' => 'Auth Failed'];
-//         }
-
-//         $inboundTags = ['VLESS_REALITY', 'VMESS_TCP', 'TROJAN_TCP'];
-
-//         try {
-//             $existingHosts = Http::withToken($token)->get("{$baseUrl}/api/hosts");
-//             $hostsMap = $existingHosts->successful() ? $existingHosts->json() : [];
-
-//             $newHostData = [
-//                 "remark"           => $data['remark'],
-//                 "address"          => $data['address'],
-//                 "sni"              => $data['sni'],
-//                 "host"             => $data['host'],
-//                 "security"         => "inbound_default",
-//                 "alpn"             => "",
-//                 "fingerprint"      => "",
-//                 "allow_insecure"   => false,
-//                 "is_disabled"      => false,
-//                 "mux_enable"       => false,
-//                 "fragment_setting" => null,
-//                 "noise_setting"    => null,
-//                 "inbound_tags"     => $inboundTags,
-//             ];
-
-//             $hostsMap[$data['address']] = $newHostData;
-
-//             $response = Http::withToken($token)->put("{$baseUrl}/api/hosts", $hostsMap);
-
-//             return [
-//                 'status'  => $response->successful(),
-//                 'data'    => $response->json(),
-//                 'message' => $response->body(),
-//             ];
-
-//         } catch (\Exception $e) {
-//             return ['status' => false, 'message' => $e->getMessage()];
-//         }
-//     }
-
-//     // 8. Get Host
-//     public function getHost($server)
-//     {
-//         $baseUrl = $this->getBaseUrl($server);
-//         $token = $this->getToken($server);
-//         if (! $token) {
-//             return null;
-//         }
-
-//         try {
-//             $response = Http::timeout(5)->withToken($token)->get("{$baseUrl}/api/hosts");
-
-//             if ($response->successful()) {
-//                 $data = $response->json();
-//                 foreach ($data as $tag => $hostsList) {
-//                     if (is_array($hostsList) && count($hostsList) > 0) {
-//                         return $hostsList[0];
-//                     }
-//                 }
-//             }
-//             return null;
-
-//         } catch (\Exception $e) {
-//             Log::error("GetHost Error: " . $e->getMessage());
-//             return null;
-//         }
-//     }
-
-//     // 9. Fetch Users From Panel
-//     public function fetchUsersFromPanel($server)
-//     {
-//         $baseUrl = $this->getBaseUrl($server);
-//         $token = $this->getToken($server);
-//         if (! $token) {
-//             return [];
-//         }
-
-//         try {
-//             $response = Http::timeout(15)->withToken($token)->get("{$baseUrl}/api/users");
-
-//             return $response->successful() ? $response->json()['users'] : [];
-//         } catch (\Exception $e) {
-//             Log::error("Fetch Users Error for {$server->name}: " . $e->getMessage());
-//             return [];
-//         }
-//     }
-
-//     // 10. Reset User Traffic (GB Reset)
-//     public function resetUserDataUsage($server, $username)
-//     {
-//         $baseUrl = $this->getBaseUrl($server);
-//         $token = $this->getToken($server);
-//         if (! $token) return false;
-
-//         $response = \Illuminate\Support\Facades\Http::withoutVerifying()
-//             ->withToken($token)
-//             ->post("{$baseUrl}/api/user/{$username}/reset");
-
-//         return $response->successful();
-//     }
-
-//     public function getSystemStats($server)
-//     {
-//         $baseUrl = $this->getBaseUrl($server);
-//         $token = $this->getToken($server);
-//         if (! $token) return null;
-
-//         try {
-//             $response = \Illuminate\Support\Facades\Http::timeout(10)
-//                         ->withoutVerifying()
-//                         ->withToken($token)
-//                         ->get("{$baseUrl}/api/system");
-
-//             return $response->successful() ? $response->json() : null;
-//         } catch (\Exception $e) {
-//             return null;
-//         }
-//     }
-// }

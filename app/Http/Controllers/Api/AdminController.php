@@ -274,97 +274,34 @@ class AdminController extends Controller
         }
     }
 
-    // public function deleteVpnUser($id, MarzbanService $service)
-    // {
-    //     $vpnUser = VpnUser::find($id);
-    //     if ($vpnUser) {
-    //         $server = Server::find($vpnUser->server_id);
-    //         if ($server) {
-    //             $service->deleteUser($server, $vpnUser->username);
-    //         }
-    //         $vpnUser->delete();
-    //     }
-    //     return response()->json(['message' => 'User Deleted']);
-    // }
-
     public function deleteVpnUser($id, MarzbanService $service)
-{
-    $vpnUser = VpnUser::find($id);
-    
-    // DB ထဲမှာ User မရှိရင်
-    if (!$vpnUser) {
-        return response()->json(['message' => 'User not found'], 404);
-    }
+    {
+        $vpnUser = VpnUser::find($id);
 
-    $server = Server::find($vpnUser->server_id);
-    
-    if ($server) {
-        // Server ဆီကနေ အရင်ဖျက်မယ်
-        $isDeletedOnServer = $service->deleteUser($server, $vpnUser->username);
-        
-        // Server ပေါ်မှာ ဖျက်လို့ မအောင်မြင်ရင် Error ပြန်ပြမယ် (DB ထဲက မဖျက်သေးဘူး)
-        if (!$isDeletedOnServer) {
-            return response()->json([
-                'message' => 'Failed to delete user on Marzban server. Check laravel.log for details.'
-            ], 500);
+        // DB ထဲမှာ User မရှိရင်
+        if (! $vpnUser) {
+            return response()->json(['message' => 'User not found'], 404);
         }
+
+        $server = Server::find($vpnUser->server_id);
+
+        if ($server) {
+            // Server ဆီကနေ အရင်ဖျက်မယ်
+            $isDeletedOnServer = $service->deleteUser($server, $vpnUser->username);
+
+            // Server ပေါ်မှာ ဖျက်လို့ မအောင်မြင်ရင် Error ပြန်ပြမယ် (DB ထဲက မဖျက်သေးဘူး)
+            if (! $isDeletedOnServer) {
+                return response()->json([
+                    'message' => 'Failed to delete user on Marzban server. Check laravel.log for details.',
+                ], 500);
+            }
+        }
+
+        // Server ပေါ်မှာ အောင်မြင်စွာ ဖျက်နိုင်ခဲ့ပြီ (သို့) Server မရှိတော့ဘူး ဆိုမှ DB ကနေ ဖျက်မယ်
+        $vpnUser->delete();
+
+        return response()->json(['message' => 'User successfully deleted from both Server and Database']);
     }
-
-    // Server ပေါ်မှာ အောင်မြင်စွာ ဖျက်နိုင်ခဲ့ပြီ (သို့) Server မရှိတော့ဘူး ဆိုမှ DB ကနေ ဖျက်မယ်
-    $vpnUser->delete();
-
-    return response()->json(['message' => 'User successfully deleted from both Server and Database']);
-}
-
-    // public function updateVpnUser(Request $request, $id, MarzbanService $service)
-    // {
-    //     $request->validate([
-    //         'name'        => 'nullable|string', // 👈 Validation တိုးပါ
-    //         'expire_date' => 'nullable|date',
-    //         'data_limit'  => 'nullable|numeric',
-    //         'note'        => 'nullable|string',
-    //         'proxies'     => 'required|array',
-    //         'status'      => 'required|string',
-    //     ]);
-
-    //     if ($request->username && $request->server_id) {
-    //         $server   = Server::find($request->server_id);
-    //         $username = $request->username;
-    //     } else {
-    //         $vpnUser = VpnUser::find($id);
-    //         if (! $vpnUser) {
-    //             return response()->json(['message' => 'User not found'], 404);
-    //         }
-    //         $server   = Server::find($vpnUser->server_id);
-    //         $username = $vpnUser->username;
-    //     }
-
-    //     if (! $server) {
-    //         return response()->json(['message' => 'Server not found'], 404);
-    //     }
-
-    //     $success = $service->updateUser(
-    //         $server,
-    //         $username,
-    //         $request->expire_date,
-    //         $request->data_limit,
-    //         $request->proxies,
-    //         $request->note,
-    //         $request->status
-    //     );
-
-    //     if ($success) {
-    //         if (isset($vpnUser)) {
-    //             $vpnUser->name       = $request->name; // 👈 ဒီစာကြောင်း ထပ်တိုးပါ
-    //             $vpnUser->note       = $request->note;
-    //             $vpnUser->expired_at = $request->expire_date;
-    //             $vpnUser->save();
-    //         }
-    //         return response()->json(['message' => 'User Updated Successfully']);
-    //     }
-
-    //     return response()->json(['message' => 'Failed to update on Marzban'], 500);
-    // }
 
     public function updateVpnUser(Request $request, $id, MarzbanService $service)
     {
@@ -449,33 +386,6 @@ class AdminController extends Controller
         return response()->json(['message' => 'Failed to update config'], 500);
     }
 
-    // public function updateHost(Request $request, $id)
-    // {
-    //     $request->validate([
-    //         'remark'  => 'required|string',
-    //         'address' => 'required|string',
-    //         'sni'     => 'nullable|string',
-    //         'host'    => 'nullable|string',
-    //     ]);
-
-    //     $server  = Server::findOrFail($id);
-    //     $marzban = new MarzbanService();
-
-    //     $result = $marzban->addHost($server, [
-    //         'remark'  => $request->remark,
-    //         'address' => $request->address,
-    //         'sni'     => $request->sni ?? $request->address,
-    //         'host'    => $request->host ?? $request->address,
-    //     ]);
-
-    //     if ($result['status']) {
-    //         $server->update(['domain' => $request->address]);
-    //         return response()->json(['message' => 'Host Settings Updated!']);
-    //     } else {
-    //         return response()->json(['message' => 'Failed', 'error' => $result['message']], 500);
-    //     }
-    // }
-
     public function updateHost(Request $request, $id)
     {
         $request->validate([
@@ -510,31 +420,6 @@ class AdminController extends Controller
             return response()->json(['message' => 'Failed to update Host', 'error' => $result['message']], 500);
         }
     }
-
-    // public function getHostSettings($id)
-    // {
-    //     $server  = Server::findOrFail($id);
-    //     $marzban = new MarzbanService();
-    //     $hostData = $marzban->getHost($server);
-
-    //     if ($hostData) {
-    //         return response()->json([
-    //             'found' => true,
-    //             'data'  => $hostData,
-    //         ]);
-    //     } else {
-    //         return response()->json([
-    //             'found' => false,
-    //             'data'  => [
-    //                 'remark'  => "Default Host",
-    //                 'address' => "{SERVER_IP}",
-    //                 'sni'     => $server->domain ?? $server->ip_address,
-    //                 'host'    => $server->domain ?? $server->ip_address,
-    //                 'port'    => $server->port,
-    //             ],
-    //         ]);
-    //     }
-    // }
 
     public function getHostSettings($id)
     {
@@ -626,23 +511,17 @@ class AdminController extends Controller
         $successCount = 0;
         $failedCount  = 0;
 
-      
-
         foreach ($users as $user) {
-            
+
             // 🌟 ၁။ မူရင်း Function အဟောင်း နားလည်တဲ့ အသေးစာလုံးလေးတွေပဲ ပြန်ပို့ပါမယ်
             $protocols = [
                 'vless'  => true,
                 'vmess'  => true,
-                'trojan' => true
+                'trojan' => true,
             ];
 
-            // 🌟 🌟 🌟 ၂။ အရေးကြီးဆုံး ပြင်ဆင်ချက် 🌟 🌟 🌟
-            // Database ထဲမှာ Bytes (ဂဏန်းအကြီးကြီး) နဲ့ မှတ်ထားတာကို 
-            // မူရင်း Function အဟောင်းအတွက် GB ဂဏန်းလေး ပြန်ဖြစ်အောင် စားပေးလိုက်ပါပြီ။
             $dataLimitGB = $user->data_limit > 0 ? ($user->data_limit / (1024 * 1024 * 1024)) : 0;
-// $dataLimitGB = $user->data_limit > 0 ? intval(round($user->data_limit / (1024 * 1024 * 1024))) : 0;
-            // ၃။ Status ကို စစ်မယ်
+
             $onHold = ($user->status === 'disabled');
 
             // ၄။ အစ်ကို့ရဲ့ မူရင်း Marzban Service ကို လှမ်းခေါ်ပါမယ်
@@ -685,7 +564,7 @@ class AdminController extends Controller
 //         $failedCount  = 0;
 
 //         foreach ($users as $user) {
-            
+
 //             $protocols = [
 //                 'vless'  => true,
 //                 'vmess'  => true,
